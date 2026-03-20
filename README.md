@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/9a664929-6099-498b-8954-0f1dcd53b58e
 
 ## Project Structure
 ```
-TechCrunchFarsi/
+SocialAutoAi/
 ├── main.py                  # Full workflow (all platforms)
 ├── main_no_instagram.py     # Workflow without Instagram
 ├── scraper.py               # TechCrunch scraper
@@ -43,7 +43,7 @@ TechCrunchFarsi/
 1. **Clone the repository:**
    ```sh
    git clone <repo-url>
-   cd TechCrunchFarsi
+   cd SocialAutoAi
    ```
 2. **Create and activate a virtual environment:**
    ```sh
@@ -82,7 +82,7 @@ python scheduler.py
   
   ## Workflow Overview
 <div align="center">
-  <img src="assets/techcrunch.svg" alt="TechCrunchFarsi Workflow Diagram" width="600"/>
+  <img src="assets/techcrunch.svg" alt="SocialAutoAi Workflow Diagram" width="600"/>
 </div>
 
 The platform orchestrates a robust, multi-stage pipeline for automated content creation and distribution. Here's a detailed breakdown of each step:

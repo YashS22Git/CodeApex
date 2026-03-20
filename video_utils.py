@@ -31,7 +31,7 @@ class VideoGenerator:
         self.assets_dir.mkdir(exist_ok=True)
         self.video_assets_dir.mkdir(exist_ok=True)
         self.default_duration = 30
-        self.llm_assistant = LLMVideoAssistant(api_key=os.environ.get('GROQ_API_KEY'))  # Requires GROQ_API_KEY in environment
+        self.llm_assistant = LLMVideoAssistant(api_key=Config.GEMINI_API_KEY)
 
         self.font_path = 'DejaVuSans-Bold'
 

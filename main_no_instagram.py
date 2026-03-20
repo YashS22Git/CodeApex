@@ -2,7 +2,6 @@
 import asyncio
 from scraper import TechCrunchScraper
 from telegram_poster import TelegramPoster
-from test_x_posting import XPoster
 from translator import GroqTranslator
 # from chatgptTranslator import ChatGPTTranslator
 from database import ArticleDatabase
@@ -14,17 +13,17 @@ from typing import Optional
 from llm_processor import LLMVideoAssistant
 from video_utils import VideoGenerator
 from test_youtube_posting import YouTubeUploader
+from config import Config
 
 
 async def main():
     # Initialize all services
     scraper = TechCrunchScraper()
     telegram_poster = TelegramPoster()
-    translator = GroqTranslator(os.environ.get('GROQ_API_KEY'))
+    translator = GroqTranslator(Config.GEMINI_API_KEY)
     db = ArticleDatabase()
     video_generator = VideoGenerator()
-    llm_assistant = LLMVideoAssistant(api_key=os.environ.get('GROQ_API_KEY'))
-    x_poster = XPoster()  # Initialize X poster
+    llm_assistant = LLMVideoAssistant(api_key=Config.GEMINI_API_KEY)
 
     # Add these error patterns at the top of main()
     error_patterns = [
@@ -132,65 +131,8 @@ async def main():
                     else:
                         print(f"Failed to post to Telegram: {url}")
 
-                # Post to X (Twitter) if image is available
-                x_success = False
-                if not status.get('x') and image_path:
-                    try:
-                        print("Preparing X post content...")
-                        
-                        # Format content for X with proper length limits
-                        title_limit = 100
-                        translated_title = translated_title[:title_limit] if translated_title else ""
-                        
-                        # Calculate remaining space for summary
-                        spacing_chars = 2  # for \n\n
-                        available_chars = 280 - len(translated_title) - spacing_chars
-                        
-                        # Get summary within available space
-                        x_summary = translator.summarize_for_instagram(
-                            translated_content, 
-                            max_chars=min(available_chars, 150)
-                        )
-                        
-                        # Combine with proper spacing
-                        x_content = f"{translated_title.strip()}\n\n{x_summary.strip()}"
-                        
-                        # Final length check
-                        if len(x_content) > 280:
-                            x_content = x_content[:277] + "..."
-                        
-                        print(f"X Content length: {len(x_content)} chars")
-                        
-                        # Validate image before posting
-                        if os.path.exists(image_path):
-                            file_size = os.path.getsize(image_path)
-                            if file_size > 5 * 1024 * 1024:  # 5MB limit
-                                print(f"Image too large ({file_size/1024/1024:.2f}MB), skipping X post")
-                                return
-                        else:
-                            print(f"Image file not found: {image_path}")
-                            return
-                        
-                        # Post to X with validated content and image
-                        x_result = x_poster.post_tweet_with_image(
-                            text=x_content,
-                            image_path=image_path
-                        )
-                        
-                        if x_result:
-                            print(f"Successfully posted to X: {url}")
-                            db.mark_as_posted(url, 'x')
-                            x_success = True
-                        else:
-                            print(f"Failed to post to X: {url}")
-                            
-                    except Exception as e:
-                        print(f"Error posting to X: {type(e).__name__} - {str(e)}")
-                        if hasattr(e, 'response') and hasattr(e.response, 'text'):
-                            print(f"X API Response: {e.response.text}")
-
-                # Only proceed to video generation and YouTube if both Telegram and X succeeded
-                if telegram_success and x_success:
+                # Only proceed to video generation and YouTube if Telegram succeeded
+                if telegram_success:
                     # First, try video generation with original English content
                     original_content = f"{article_data['title']}\n\n{article_data['content']}"
                     try:
@@ -230,7 +172,7 @@ async def main():
                     except Exception as video_error:
                         print(f"Error in video processing: {video_error}")
                 else:
-                    print(f"Skipping video generation and YouTube upload for {url} because Telegram or X post failed.")
+                    print(f"Skipping video generation and YouTube upload for {url} because Telegram post failed.")
 
             except Exception as e:
                 print(f"Error processing article {url}: {e}")

@@ -6,6 +6,7 @@ from googleapiclient.http import MediaFileUpload
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from google.auth.transport.requests import Request
+from config import Config
 
 logging.basicConfig(
     level=logging.INFO,
@@ -23,8 +24,9 @@ class YouTubeUploader:
 
     def __init__(self):
         # Path to your OAuth client config (from Google Cloud Console)
-        self.client_config_file = os.getenv('YOUTUBE_CLIENT_SECRET_FILE', 'client_secret_1031287865484-lfrnbgmvpo4j2rr7g770mmbkrenrgjtt.apps.googleusercontent.com.json')
+        self.client_config_file = os.getenv('YOUTUBE_CLIENT_SECRET_FILE', Config.YOUTUBE_CLIENT_SECRET_FILE)
         # Pickle file to store and reuse credentials
+
         self.credentials_file = 'token.pickle'
         # OAuth scopes required for uploading YouTube videos
         self.scopes = ['https://www.googleapis.com/auth/youtube.upload']

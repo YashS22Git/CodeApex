@@ -176,3 +176,13 @@ output/
 temp_*.jpg
 temp_*.mp3
 tech_news_videoTEMP_*.mp4
+
+# Sensitive credentials
+config.py
+
+# Local DB and temp files
+articles.db
+temp_image_*.jpg
+x_rate_limits.json
+instagram_rate_limits.json
+instagram_session.json
